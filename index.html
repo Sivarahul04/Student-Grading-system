@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Grading System</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        .hidden { display: none; }
+        .grade-A { background-color: #22c55e; color: white; }
+        .grade-B { background-color: #3b82f6; color: white; }
+        .grade-C { background-color: #f59e0b; color: white; }
+        .grade-D { background-color: #ef4444; color: white; }
+        .grade-F { background-color: #6b7280; color: white; }
+        .tab-active { background-color: #3b82f6; color: white; }
+        .class-dropdown { min-width: 200px; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Login Page -->
+    <div id="loginPage" class="min-h-screen flex items-center justify-center bg-gray-100">
+        <div class="bg-white rounded-lg shadow-lg p-8 w-full max-w-md">
+            <h1 class="text-3xl font-bold text-center mb-6 text-gray-800">Student Grading System</h1>
+            
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Role</label>
+                    <select id="loginRole" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="parent">Parent</option>
+                        <option value="teacher">Teacher</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                    <input type="text" id="loginUsername" placeholder="Enter username" 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter password" 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                
+                <button type="submit" 
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+                    Login
+                </button>
+            </form>
+            
+            <!-- Demo Credentials -->
+            <div class="mt-6 p-4 bg-gray-50 rounded-lg">
+                <h3 class="font-semibold mb-2">Demo Credentials:</h3>
+                <div class="text-sm space-y-1">
+                    <p><strong>Parent:</strong> username: John Doe, password: 001</p>
+                    <p><strong>Teacher:</strong> username: teacher, password: admin123</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="hidden">
+        <div class="container mx-auto px-4 py-8">
+            <div class="flex justify-between items-center mb-8">
+                <h1 class="text-4xl font-bold text-gray-800">Student Grading System</h1>
+                <div class="flex items-center gap-4">
+                    <span id="userRole" class="text-sm font-medium text-gray-600"></span>
+                    <button onclick="logout()" 
+                            class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+                        Logout
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Navigation Tabs (Only for Teachers) -->
+            <div id="teacherTabs" class="flex justify-center mb-8 hidden">
+                <div class="flex bg-gray-200 rounded-lg p-1">
+                    <button id="teacherTab" class="tab-btn px-6 py-3 rounded-lg font-semibold tab-active">Teacher Panel</button>
+                    <button id="parentTab" class="tab-btn px-6 py-3 rounded-lg font-semibold">Parent Panel</button>
+                </div>
+            </div>
+
+            <!-- Teacher Panel -->
+            <div id="teacherPanel" class="panel">
+                <!-- Class Filter -->
+                <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                    <h2 class="text-2xl font-bold mb-4 text-gray-800">Filter Students</h2>
+                    <div class="flex gap-4 items-end">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Class</label>
+                            <select id="classFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">All Classes</option>
+                                <option value="Pre-KG">Pre-KG</option>
+                                <option value="LKG">LKG</option>
+                                <option value="UKG">UKG</option>
+                                <option value="1st Std">1st Std</option>
+                                <option value="2nd Std">2nd Std</option>
+                                <option value="3rd Std">3rd Std</option>
+                                <option value="4th Std">4th Std</option>
+                                <option value="5th Std">5th Std</option>
+                                <option value="6th Std">6th Std</option>
+                                <option value="7th Std">7th Std</option>
+                                <option value="8th Std">8th Std</option>
+                                <option value="9th Std">9th Std</option>
+                                <option value="10th Std">10th Std</option>
+                                <option value="11th Std">11th Std</option>
+                                <option value="12th Std">12th Std</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Section</label>
+                            <select id="sectionFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">All Sections</option>
+                                <option value="A">Section A</option>
+                                <option value="B">Section B</option>
+                            </select>
+                        </div>
+                        <button onclick="filterStudents()" 
+                                class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg transition duration-200">
+                            Filter
+                        </button>
+                        <button onclick="clearFilter()" 
+                                class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition duration-200">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Add Student Form -->
+                <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                    <h2 class="text-2xl font-bold mb-4 text-gray-800">Add Student & Marks</h2>
+                    
+                    <!-- Manual Entry Form -->
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold mb-3">Manual Entry</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Name with Initial</label>
+                                <input type="text" id="studentName" placeholder="e.g., John Doe" 
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Roll Number</label>
+                                <input type="text" id="rollNumber" placeholder="e.g., 001" 
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Class</label>
+                                <select id="studentClass" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option value="">Select Class</option>
+                                    <option value="Pre-KG">Pre-KG</option>
+                                    <option value="LKG">LKG</option>
+                                    <option value="UKG">UKG</option>
+                                    <option value="1st Std">1st Std</option>
+                                    <option value="2nd Std">2nd Std</option>
+                                    <option value="3rd Std">3rd Std</option>
+                                    <option value="4th Std">4th Std</option>
+                                    <option value="5th Std">5th Std</option>
+                                    <option value="6th Std">6th Std</option>
+                                    <option value="7th Std">7th Std</option>
+                                    <option value="8th Std">8th Std</option>
+                                    <option value="9th Std">9th Std</option>
+                                    <option value="10th Std">10th Std</option>
+                                    <option value="11th Std">11th Std</option>
+                                    <option value="12th Std">12th Std</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Section</label>
+                                <select id="studentSection" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option value="">Select Section</option>
+                                    <option value="A">Section A</option>
+                                    <option value="B">Section B</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Stream Selection for 11-12 -->
+                        <div id="streamSection" class="hidden mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Stream</label>
+                            <select id="studentStream" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Select Stream</option>
+                                <option value="Maths Biology">Maths Biology</option>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Computer Applications">Computer Applications</option>
+                            </select>
+                        </div>
+                        
+                        <div id="subjectInputs" class="grid grid-cols-2 md:grid-cols-6 gap-4 mb-4">
+                            <!-- Dynamic subject inputs will be generated here -->
+                        </div>
+                        
+                        <button onclick="addStudentManually()" 
+                                class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition duration-200">
+                            Add Student
+                        </button>
+                    </div>
+
+                    <!-- Excel Upload -->
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold mb-3">Upload Excel Sheet</h3>
+                        <div class="flex items-center gap-4">
+                            <input type="file" id="excelFile" accept=".xlsx,.xls" 
+                                   class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <button onclick="uploadExcel()" 
+                                    class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg transition duration-200">
+                                Upload & Process
+                            </button>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2">
+                            Excel format: Name | Roll Number | Class | Section | Stream (if 11-12) | Subject1 | Subject2 | Subject3 | Subject4 | Subject5 | Subject6
+                            <br><small>Note: Excel upload works with 6 subjects for 11-12 classes. For other classes, use manual entry.</small>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Students List -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-bold text-gray-800">Students List</h2>
+                        <button onclick="calculateRanks()" 
+                                class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-6 rounded-lg transition duration-200">
+                            Calculate Ranks
+                        </button>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full bg-white border border-gray-300">
+                            <thead class="bg-gray-50" id="studentsTableHead">
+                                <!-- Dynamic headers will be generated here -->
+                            </thead>
+                            <tbody id="studentsTableBody">
+                                <!-- Dynamic content -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Parent Panel -->
+            <div id="parentPanel" class="panel hidden">
+                <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                    <h2 class="text-2xl font-bold mb-4 text-gray-800">View Student Progress</h2>
+                    
+                    <div class="mb-4">
+                        <input type="text" id="parentRollNumber" placeholder="Enter Roll Number to View Progress" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    
+                    <button onclick="searchStudent()" 
+                            class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition duration-200 mb-6">
+                        Search Student
+                    </button>
+                    
+                    <div id="studentProgress" class="hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Student Info -->
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <h3 class="text-lg font-semibold mb-3">Student Information</h3>
+                                <div id="studentInfo"></div>
+                            </div>
+                            
+                            <!-- Performance Summary -->
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <h3 class="text-lg font-semibold mb-3">Performance Summary</h3>
+                                <div id="performanceSummary"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Subject-wise Progress -->
+                        <div class="mt-6">
+                            <h3 class="text-lg font-semibold mb-3">Subject-wise Progress</h3>
+                            <div id="subjectProgress" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <!-- Dynamic content -->
+                            </div>
+                        </div>
+                        
+                        <!-- Progress Chart -->
+                        <div class="mt-6">
+                            <h3 class="text-lg font-semibold mb-3">Progress Chart</h3>
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <canvas id="progressChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="noStudentFound" class="hidden text-center py-8">
+                        <p class="text-gray-600">No student found with the provided roll number.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let students = JSON.parse(localStorage.getItem('students')) || [];
+        let editMode = false;
+        let editingIndex = -1;
+        let currentUser = null;
+        let currentAccessMode = null;
+
+        // Class order for sorting
+        const classOrder = ['Pre-KG', 'LKG', 'UKG', '1st Std', '2nd Std', '3rd Std', '4th Std', '5th Std', '6th Std', '7th Std', '8th Std', '9th Std', '10th Std', '11th Std', '12th Std'];
+
+        // Subject configuration based on class and stream
+        function getSubjectsForClass(studentClass, stream = '') {
+            const classLower = studentClass.toLowerCase().replace(/\s+/g, '');
+            
+            // Pre-KG, LKG, UKG (ages 3-5)
+            if (['pre-kg', 'lkg', 'ukg'].includes(classLower)) {
+                return ['Tamil', 'English', 'Maths', 'Rhymes', 'Drawing'];
+            }
+            
+            // Classes 1-10 (ages 6-16)
+            if (['1ststd', '2ndstd', '3rdstd', '4thstd', '5thstd', '6thstd', '7thstd', '8thstd', '9thstd', '10thstd'].includes(classLower)) {
+                return ['Tamil', 'English', 'Maths', 'Science', 'Social Science'];
+            }
+            
+            // Classes 11-12 with different streams
+            if (['11thstd', '12thstd'].includes(classLower)) {
+                if (stream === 'Maths Biology') {
+                    return ['Tamil', 'English', 'Maths', 'Chemistry', 'Physics', 'Biology'];
+                } else if (stream === 'Computer Science') {
+                    return ['English', 'Tamil', 'Maths', 'Chemistry', 'Physics', 'Computer Science'];
+                } else if (stream === 'Computer Applications') {
+                    return ['Tamil', 'English', 'Accountancy', 'Commerce', 'Computer Applications', 'Economics'];
+                }
+                
+            }
+            
+            // Default to standard subjects if class format is unclear
+            return ['Tamil', 'English', 'Maths', 'Science', 'Social Science'];
+        }
+
+        function getSubjectDisplayName(subjectKey) {
+            const subjectMap = {
+                'tamil': 'Tamil',
+                'english': 'English', 
+                'maths': 'Maths',
+                'science': 'Science',
+                'socialscience': 'Social Science',
+                'rhymes': 'Rhymes',
+                'drawing': 'Drawing',
+                'chemistry': 'Chemistry',
+                'physics': 'Physics',
+                'biology': 'Biology',
+                'computerscience': 'Computer Science',
+                'computerapplications': 'Computer Applications',
+                'accountancy': 'Accountancy',
+                'commerce': 'Commerce',
+                'economics': 'Economics'
+            };
+            return subjectMap[subjectKey] || subjectKey;
+        }
+
+        // Login functionality
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const role = document.getElementById('loginRole').value;
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            
+            if (role === 'teacher') {
+                // Teacher login
+                if (username === 'teacher' && password === 'admin123') {
+                    currentUser = { role: 'teacher', username: username };
+                    showMainApp();
+                } else {
+                    alert('Invalid teacher credentials. Use username: teacher, password: admin123');
+                }
+            } else {
+                // Parent login
+                const student = students.find(s => s.name.toLowerCase() === username.toLowerCase() && s.rollNumber === password);
+                if (student) {
+                    currentUser = { role: 'parent', username: username, student: student };
+                    showMainApp();
+                } else {
+                    alert('Invalid credentials. Please check student name and roll number.');
+                }
+            }
+        });
+
+        function showMainApp() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            
+            document.getElementById('userRole').textContent = `Logged in as: ${currentUser.role.toUpperCase()}`;
+            
+            if (currentUser.role === 'teacher') {
+                document.getElementById('teacherTabs').classList.remove('hidden');
+                document.getElementById('teacherPanel').classList.remove('hidden');
+                document.getElementById('parentPanel').classList.add('hidden');
+                document.getElementById('teacherTab').classList.add('tab-active');
+                document.getElementById('parentTab').classList.remove('tab-active');
+            } else {
+                // Parent mode
+                document.getElementById('teacherTabs').classList.add('hidden');
+                document.getElementById('teacherPanel').classList.add('hidden');
+                document.getElementById('parentPanel').classList.remove('hidden');
+                // Auto-fill parent search with their child's roll number
+                document.getElementById('parentRollNumber').value = currentUser.student.rollNumber;
+                searchStudent();
+            }
+            
+            displayStudents();
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginForm').reset();
+        }
+
+        // Tab switching functionality
+        document.getElementById('teacherTab').addEventListener('click', () => switchTab('teacher'));
+        document.getElementById('parentTab').addEventListener('click', () => switchTab('parent'));
+
+        // Generate dynamic subject inputs based on class
+        document.getElementById('studentClass').addEventListener('change', handleClassChange);
+        document.getElementById('studentClass').addEventListener('input', handleClassChange);
+
+        function handleClassChange() {
+            const classValue = document.getElementById('studentClass').value;
+            const streamSection = document.getElementById('streamSection');
+            
+            // Show/hide stream selection for 11-12 classes
+            if (classValue === '11th Std' || classValue === '12th Std') {
+                streamSection.classList.remove('hidden');
+            } else {
+                streamSection.classList.add('hidden');
+                document.getElementById('studentStream').value = '';
+            }
+            
+            generateSubjectInputs();
+        }
+
+        function generateSubjectInputs() {
+            const classValue = document.getElementById('studentClass').value;
+            const streamValue = document.getElementById('studentStream').value;
+            const subjects = getSubjectsForClass(classValue, streamValue);
+            const container = document.getElementById('subjectInputs');
+            
+            container.innerHTML = '';
+            
+            subjects.forEach(subject => {
+                const subjectKey = subject.toLowerCase().replace(/\s+/g, '');
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.id = `${subjectKey}Marks`;
+                input.placeholder = subject;
+                input.min = '0';
+                input.max = '100';
+                input.className = 'px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent';
+                container.appendChild(input);
+            });
+        }
+
+        function switchTab(tab) {
+            if (tab === 'teacher') {
+                document.getElementById('teacherPanel').classList.remove('hidden');
+                document.getElementById('parentPanel').classList.add('hidden');
+                document.getElementById('teacherTab').classList.add('tab-active');
+                document.getElementById('parentTab').classList.remove('tab-active');
+            } else {
+                document.getElementById('teacherPanel').classList.add('hidden');
+                document.getElementById('parentPanel').classList.remove('hidden');
+                document.getElementById('teacherTab').classList.remove('tab-active');
+                document.getElementById('parentTab').classList.add('tab-active');
+            }
+        }
+
+        function filterStudents() {
+            const classFilter = document.getElementById('classFilter').value;
+            const sectionFilter = document.getElementById('sectionFilter').value;
+            
+            let filteredStudents = students;
+            
+            if (classFilter) {
+                filteredStudents = filteredStudents.filter(s => s.class === classFilter);
+            }
+            
+            if (sectionFilter) {
+                filteredStudents = filteredStudents.filter(s => s.section === sectionFilter);
+            }
+            
+            displayFilteredStudents(filteredStudents);
+        }
+
+        function clearFilter() {
+            document.getElementById('classFilter').value = '';
+            document.getElementById('sectionFilter').value = '';
+            displayStudents();
+        }
+
+        function displayFilteredStudents(filteredStudents) {
+            const tbody = document.getElementById('studentsTableBody');
+            tbody.innerHTML = '';
+            
+            // Sort students by class order and section
+            filteredStudents.sort((a, b) => {
+                const classIndexA = classOrder.indexOf(a.class);
+                const classIndexB = classOrder.indexOf(b.class);
+                
+                if (classIndexA !== classIndexB) {
+                    return classIndexA - classIndexB;
+                }
+                
+                // Same class, sort by section and then by roll number
+                if (a.section !== b.section) {
+                    return a.section.localeCompare(b.section);
+                }
+                
+                return parseInt(a.rollNumber) - parseInt(b.rollNumber);
+            });
+
+            generateTableHeaders();
+
+            filteredStudents.forEach((student, index) => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                
+                let subjectCells = '';
+                Object.entries(student.subjects).forEach(([subjectKey, marks]) => {
+                    subjectCells += `<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${marks}</td>`;
+                });
+                
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${student.rank || '-'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${student.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${student.rollNumber}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${student.class}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${student.section}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${student.stream || '-'}</td>
+                    ${subjectCells}
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">${student.totalMarks}/${Object.keys(student.subjects).length * 100}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">${student.averageMarks.toFixed(1)}%</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <span class="px-2 py-1 text-xs font-semibold rounded-full grade-${student.grade}">${student.grade}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="editStudent(${students.indexOf(student)})" class="text-indigo-600 hover:text-indigo-900 mr-2">Edit</button>
+                        <button onclick="deleteStudent(${students.indexOf(student)})" class="text-red-600 hover:text-red-900">Delete</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function addStudentManually() {
+            const name = document.getElementById('studentName').value.trim();
+            const rollNumber = document.getElementById('rollNumber').value.trim();
+            const studentClass = document.getElementById('studentClass').value;
+            const section = document.getElementById('studentSection').value;
+            const stream = document.getElementById('studentStream').value;
+            
+            const subjects = {};
+            const classSubjects = getSubjectsForClass(studentClass, stream);
+            
+            classSubjects.forEach(subject => {
+                subjects[subject.toLowerCase().replace(/\s+/g, '')] = parseFloat(document.getElementById(`${subject.toLowerCase().replace(/\s+/g, '')}Marks`)?.value) || 0;
+            });
+
+            if (!name || !rollNumber || !studentClass || !section) {
+                alert('Please fill in all student details (Name, Roll Number, Class, Section)');
+                return;
+            }
+
+            // Check for duplicate roll numbers
+            if (!editMode && students.some(s => s.rollNumber === rollNumber)) {
+                alert('Roll number already exists. Please use a different roll number.');
+                return;
+            }
+
+            const totalMarks = Object.values(subjects).reduce((sum, mark) => sum + mark, 0);
+            const averageMarks = totalMarks / classSubjects.length;
+            const grade = calculateGrade(averageMarks);
+
+            const student = {
+                name,
+                rollNumber,
+                class: studentClass,
+                section,
+                stream,
+                subjects,
+                totalMarks,
+                averageMarks,
+                grade,
+                rank: 0
+            };
+
+            if (editMode) {
+                students[editingIndex] = student;
+                editMode = false;
+                editingIndex = -1;
+                document.querySelector('button[onclick="addStudentManually()"]').textContent = 'Add Student';
+            } else {
+                students.push(student);
+            }
+
+            saveStudents();
+            clearForm();
+            displayStudents();
+            alert(editMode ? 'Student updated successfully!' : 'Student added successfully!');
+        }
+
+        function calculateGrade(average) {
+            if (average >= 90) return 'A';
+            if (average >= 80) return 'B';
+            if (average >= 70) return 'C';
+            if (average >= 60) return 'D';
+            return 'F';
+        }
+
+        function calculateRanks() {
+            // Group students by class and section for ranking
+            const groups = {};
+            students.forEach(student => {
+                const key = `${student.class}-${student.section}`;
+                if (!groups[key]) groups[key] = [];
+                groups[key].push(student);
+            });
+            
+            // Calculate ranks within each group
+            Object.keys(groups).forEach(groupKey => {
+                groups[groupKey].sort((a, b) => b.averageMarks - a.averageMarks);
+                groups[groupKey].forEach((student, index) => {
+                    student.rank = index + 1;
+                });
+            });
+            
+            saveStudents();
+            displayStudents();
+            alert('Ranks calculated successfully for each class-section group!');
+        }
+
+        function generateTableHeaders() {
+            const thead = document.getElementById('studentsTableHead');
+            thead.innerHTML = '';
+            
+            const headerRow = document.createElement('tr');
+            headerRow.innerHTML = `
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rank</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Roll No</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Class</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Section</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stream</th>
+            `;
+            
+            // Add dynamic subject headers
+            if (students.length > 0) {
+                const firstStudentSubjects = Object.keys(students[0].subjects);
+                firstStudentSubjects.forEach(subjectKey => {
+                    const displayName = getSubjectDisplayName(subjectKey);
+                    headerRow.innerHTML += `
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">${displayName}</th>
+                    `;
+                });
+            }
+            
+            headerRow.innerHTML += `
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Average</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Grade</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            `;
+            
+            thead.appendChild(headerRow);
+        }
+
+        function displayStudents() {
+            // Sort students by class order, section, and roll number
+            students.sort((a, b) => {
+                const classIndexA = classOrder.indexOf(a.class);
+                const classIndexB = classOrder.indexOf(b.class);
+                
+                if (classIndexA !== classIndexB) {
+                    return classIndexA - classIndexB;
+                }
+                
+                // Same class, sort by section and then by roll number
+                if (a.section !== b.section) {
+                    return a.section.localeCompare(b.section);
+                }
+                
+                return parseInt(a.rollNumber) - parseInt(b.rollNumber);
+            });
+
+            displayFilteredStudents(students);
+        }
+
+        function editStudent(index) {
+            const student = students[index];
+            
+            document.getElementById('studentName').value = student.name;
+            document.getElementById('rollNumber').value = student.rollNumber;
+            document.getElementById('studentClass').value = student.class;
+            document.getElementById('studentSection').value = student.section;
+            
+            // Show stream field for 11-12 classes
+            const streamSection = document.getElementById('streamSection');
+            if (student.class === '11th Std' || student.class === '12th Std') {
+                streamSection.classList.remove('hidden');
+                document.getElementById('studentStream').value = student.stream || '';
+            } else {
+                streamSection.classList.add('hidden');
+            }
+            
+            // Generate subject inputs for the class first
+            generateSubjectInputs();
+            
+            // Fill in the subject marks dynamically
+            setTimeout(() => {
+                Object.entries(student.subjects).forEach(([subjectKey, marks]) => {
+                    const inputId = `${subjectKey}Marks`;
+                    const input = document.getElementById(inputId);
+                    if (input) {
+                        input.value = marks;
+                    }
+                });
+            }, 100); // Small delay to ensure inputs are generated
+            
+            editMode = true;
+            editingIndex = index;
+            document.querySelector('button[onclick="addStudentManually()"]').textContent = 'Update Student';
+            
+            // Switch to first tab to show the form
+            switchTab('teacher');
+        }
+
+        function deleteStudent(index) {
+            if (confirm('Are you sure you want to delete this student?')) {
+                students.splice(index, 1);
+                saveStudents();
+                displayStudents();
+            }
+        }
+
+        function clearForm() {
+            document.getElementById('studentName').value = '';
+            document.getElementById('rollNumber').value = '';
+            document.getElementById('studentClass').value = '';
+            document.getElementById('studentSection').value = '';
+            document.getElementById('studentStream').value = '';
+            document.getElementById('streamSection').classList.add('hidden');
+            // Clear all dynamic subject inputs
+            const subjectInputs = document.querySelectorAll('#subjectInputs input');
+            subjectInputs.forEach(input => {
+                input.value = '';
+            });
+        }
+
+        function uploadExcel() {
+            const fileInput = document.getElementById('excelFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select an Excel file');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, {type: 'array'});
+                const firstSheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[firstSheetName];
+                const jsonData = XLSX.utils.sheet_to_json(worksheet, {header: 1});
+
+                processExcelData(jsonData);
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function processExcelData(data) {
+            if (data.length < 2) {
+                alert('Excel file should contain at least a header row and one data row');
+                return;
+            }
+
+            // Skip header row and process data rows
+            for (let i = 1; i < data.length; i++) {
+                const row = data[i];
+                if (row.length >= 6) {
+                    const name = row[0] || '';
+                    const rollNumber = row[1] || '';
+                    const studentClass = row[2] || '';
+                    const section = row[3] || '';
+                    const stream = row[4] || '';
+                    
+                    // Extract subject marks (assuming remaining columns are subjects)
+                    const subjects = {};
+                    let subjectIndex = 5;
+                    let subjectCount = 0;
+                    
+                    while (subjectIndex < row.length && row[subjectIndex] !== undefined && row[subjectIndex] !== null) {
+                        const subjectName = `subject${subjectCount + 1}`;
+                        subjects[subjectName] = parseFloat(row[subjectIndex]) || 0;
+                        subjectIndex++;
+                        subjectCount++;
+                    }
+                    
+                    // If no subjects found, create empty subjects
+                    if (subjectCount === 0) {
+                        const classSubjects = getSubjectsForClass(studentClass, stream);
+                        classSubjects.forEach((subject, index) => {
+                            const subjectKey = subject.toLowerCase().replace(/\s+/g, '');
+                            subjects[subjectKey] = 0;
+                        });
+                    }
+
+                    const student = {
+                        name,
+                        rollNumber,
+                        class: studentClass,
+                        section,
+                        stream,
+                        subjects,
+                        totalMarks: 0,
+                        averageMarks: 0,
+                        grade: '',
+                        rank: 0
+                    };
+
+                    student.totalMarks = Object.values(student.subjects).reduce((sum, mark) => sum + mark, 0);
+                    student.averageMarks = student.totalMarks / Object.keys(student.subjects).length;
+                    student.grade = calculateGrade(student.averageMarks);
+
+                    // Check for duplicate roll numbers
+                    if (!students.some(s => s.rollNumber === student.rollNumber)) {
+                        students.push(student);
+                    }
+                }
+            }
+
+            saveStudents();
+            displayStudents();
+            alert('Excel data uploaded successfully!');
+        }
+
+        function searchStudent() {
+            const rollNumber = document.getElementById('parentRollNumber').value.trim();
+            const student = students.find(s => s.rollNumber === rollNumber);
+            
+            if (student) {
+                displayStudentProgress(student);
+                document.getElementById('studentProgress').classList.remove('hidden');
+                document.getElementById('noStudentFound').classList.add('hidden');
+            } else {
+                document.getElementById('studentProgress').classList.add('hidden');
+                document.getElementById('noStudentFound').classList.remove('hidden');
+            }
+        }
+
+        function displayStudentProgress(student) {
+            // Student Info
+            document.getElementById('studentInfo').innerHTML = `
+                <div class="space-y-2">
+                    <p><strong>Name:</strong> ${student.name}</p>
+                    <p><strong>Roll Number:</strong> ${student.rollNumber}</p>
+                    <p><strong>Class:</strong> ${student.class}</p>
+                    <p><strong>Section:</strong> ${student.section}</p>
+                    <p><strong>Stream:</strong> ${student.stream || 'N/A'}</p>
+                    <p><strong>Rank:</strong> ${student.rank || 'Not calculated'}</p>
+                </div>
+            `;
+
+            // Performance Summary
+            const maxTotalMarks = Object.keys(student.subjects).length * 100;
+            document.getElementById('performanceSummary').innerHTML = `
+                <div class="space-y-2">
+                    <p><strong>Total Marks:</strong> ${student.totalMarks}/${maxTotalMarks}</p>
+                    <p><strong>Average:</strong> ${student.averageMarks.toFixed(1)}%</p>
+                    <p><strong>Grade:</strong> 
+                        <span class="px-2 py-1 text-xs font-semibold rounded-full grade-${student.grade}">${student.grade}</span>
+                    </p>
+                    <p><strong>Performance:</strong> ${getPerformanceLevel(student.averageMarks)}</p>
+                </div>
+            `;
+
+            // Subject-wise Progress
+            const subjectsContainer = document.getElementById('subjectProgress');
+            subjectsContainer.innerHTML = '';
+
+            Object.entries(student.subjects).forEach(([subject, marks]) => {
+                const percentage = (marks / 100) * 100;
+                const subjectDiv = document.createElement('div');
+                subjectDiv.className = 'bg-white p-4 rounded-lg border border-gray-200';
+                subjectDiv.innerHTML = `
+                    <h4 class="font-semibold mb-2 capitalize">${getSubjectDisplayName(subject)}</h4>
+                    <div class="mb-2">
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-blue-600 h-2 rounded-full" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600">${marks}/100 (${percentage.toFixed(0)}%)</p>
+                `;
+                subjectsContainer.appendChild(subjectDiv);
+            });
+
+            // Create progress chart
+            drawProgressChart(student);
+        }
+
+        function getPerformanceLevel(average) {
+            if (average >= 90) return 'Excellent';
+            if (average >= 80) return 'Very Good';
+            if (average >= 70) return 'Good';
+            if (average >= 60) return 'Satisfactory';
+            return 'Needs Improvement';
+        }
+
+        function drawProgressChart(student) {
+            const canvas = document.getElementById('progressChart');
+            const ctx = canvas.getContext('2d');
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const subjects = Object.keys(student.subjects).map(key => getSubjectDisplayName(key));
+            const marks = Object.values(student.subjects);
+            const barWidth = 40;
+            const maxHeight = 150;
+            const spacing = 20;
+            
+            // Draw bars
+            subjects.forEach((subject, index) => {
+                const x = index * (barWidth + spacing) + 20;
+                const height = (marks[index] / 100) * maxHeight;
+                const y = canvas.height - height - 30;
+                
+                // Bar color based on performance
+                let color = '#ef4444'; // Red for low performance
+                if (marks[index] >= 90) color = '#22c55e'; // Green for excellent
+                else if (marks[index] >= 80) color = '#3b82f6'; // Blue for good
+                else if (marks[index] >= 70) color = '#f59e0b'; // Orange for average
+                
+                ctx.fillStyle = color;
+                ctx.fillRect(x, y, barWidth, height);
+                
+                // Subject label
+                ctx.fillStyle = '#374151';
+                ctx.font = '10px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(subject.charAt(0).toUpperCase() + subject.slice(1, 3), x + barWidth/2, canvas.height - 10);
+                
+                // Mark value
+                ctx.fillText(marks[index], x + barWidth/2, y - 5);
+            });
+        }
+
+        function saveStudents() {
+            localStorage.setItem('students', JSON.stringify(students));
+        }
+
+        // Load students on page load
+        window.addEventListener('load', function() {
+            // Display login page initially
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('mainApp').classList.add('hidden');
+        });
+    </script>
+</body>
+</html>
